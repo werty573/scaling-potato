@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Matching Christmas Sweaters – Black & Red</title>
+<style>
+body{margin:0;background:#f4efe8;font-family:Georgia,serif;color:#1a1a1a;text-align:center}
+h1{font-weight:normal;margin:28px 0 4px;font-size:30px}
+p.sub{margin:0 0 18px;color:#6b5f55}
+.pair{display:flex;justify-content:center;gap:0;flex-wrap:wrap}
+.pair figure{margin:0 4px}
+canvas{width:400px;max-width:46vw;height:auto}
+figcaption{font-size:15px;color:#6b5f55;margin-top:4px}
+.ctrl{margin:14px 0 30px;font-size:15px}
+input{font:inherit;padding:6px 10px;width:130px;text-transform:uppercase;border:1px solid #bbb;border-radius:4px}
+.note{max-width:640px;margin:0 auto 40px;font-size:15px;color:#444;line-height:1.5}
+</style></head><body>
+<h1>“Two Halves of One Heart”</h1>
+<p class="sub">Matching black &amp; red knit sweaters — stand side by side and the reindeer meet at a full heart</p>
+<div class="pair">
+  <figure><canvas id="his" width="560" height="580"></canvas><figcaption>His</figcaption></figure>
+  <figure><canvas id="hers" width="560" height="580"></canvas><figcaption>Ruth’s</figcaption></figure>
+</div>
+<div class="ctrl">His name: <input id="hisName" value="NAME" maxlength="8"> &nbsp; Her name: <input id="herName" value="RUTH" maxlength="8"></div>
+<div class="note">Two-colour (black + red) Fair Isle–style chart, 48 × 56 stitches: zig-zag yoke, snowflake row, your names, a leaping reindeer on each sweater with half a heart at the inner edge, and a diamond band at the hem. He stands on the left, Ruth on the right.</div>
+<script>
+const F={A:"01110100011111110001100 01",B:"",};
+const G={
+A:["01110","10001","11111","10001","10001"],B:["11110","10001","11110","10001","11110"],C:["01111","10000","10000","10000","01111"],
+D:["11110","10001","10001","10001","11110"],E:["11111","10000","11110","10000","11111"],F:["11111","10000","11110","10000","10000"],
+G:["01111","10000","10011","10001","01111"],H:["10001","10001","11111","10001","10001"],I:["11111","00100","00100","00100","11111"],
+J:["00111","00010","00010","10010","01100"],K:["10010","10100","11000","10100","10010"],L:["10000","10000","10000","10000","11111"],
+M:["10001","11011","10101","10001","10001"],N:["10001","11001","10101","10011","10001"],O:["01110","10001","10001","10001","01110"],
+P:["11110","10001","11110","10000","10000"],Q:["01110","10001","10101","10010","01101"],R:["11110","10001","11110","10100","10010"],
+S:["01111","10000","01110","00001","11110"],T:["11111","00100","00100","00100","00100"],U:["10001","10001","10001","10001","01110"],
+V:["10001","10001","10001","01010","00100"],W:["10001","10001","10101","11011","10001"],X:["10001","01010","00100","01010","10001"],
+Y:["10001","01010","00100","00100","00100"],Z:["11111","00010","00100","01000","11111"],"&":["01100","10010","01101","10010","01101"],
+"'":["00100","00100","00000","00000","00000"]," ":["000","000","000","000","000"]};
+const DEER=["..........#.#...","...........##.#.","............##..","...........###..","...........#####","...........###..",
+"#.........###...",".##########.....",".##########.....",".##########.....","..##.....##.....",".#..#...#..#....","#....#.#....#..."];
+const HEART=[".###...###.","#####.#####","###########","###########",".#########.","..#######..","...#####...","....###....",".....#....."];
+const FLAKE=["#.#.#",".###.","#####",".###.","#.#.#"];
+const W=48,H=56;
+function chart(name,side){ // side 'L' (his) or 'R' (hers)
+  const g=[...Array(H)].map(()=>Array(W).fill(0)),set=(x,y)=>{if(x>=0&&x<W&&y>=0&&y<H)g[y][x]=1};
+  for(let y=2;y<6;y++)for(let x=0;x<W;x++)if(Math.abs(x%8-4)<=y-2)set(x,y);           // zig-zag yoke
+  for(let x=1;x<W;x+=3){set(x,7);set(x,15);set(x,40);set(x,50)}                          // dot rows
+  for(let i=0;i<5;i++)FLAKE.forEach((r,dy)=>[...r].forEach((c,dx)=>c=="#"&&set(3+i*9+dx,9+dy))); // snowflakes
+  const t=(name||"").toUpperCase().replace(/[^A-Z&' ]/g,"").slice(0,8);
+  const glyphs=[...t].map(c=>G[c]),tw=glyphs.reduce((a,gl)=>a+gl[0].length+1,0)-1;
+  let tx=Math.floor((W-tw)/2);
+  glyphs.forEach(gl=>{gl.forEach((r,dy)=>[...r].forEach((c,dx)=>c=="1"&&set(tx+dx,18+dy)));tx+=gl[0].length+1});
+  const deer=side=="L"?DEER:DEER.map(r=>[...r].reverse().join(""));                      // reindeer face the heart
+  const dx0=side=="L"?22:10; deer.forEach((r,dy)=>[...r].forEach((c,dx)=>c=="#"&&set(dx0+dx,26+dy)));
+  HEART.forEach((r,dy)=>[...r].forEach((c,dx)=>{ if(c!="#")return;                       // half heart at inner edge
+    if(side=="L"&&dx<=5)set(W-6+dx,27+dy); if(side=="R"&&dx>=5)set(dx-5,27+dy);}));
+  for(let y=43;y<50;y++)for(let x=0;x<W;x++){const d=Math.abs(x%8-4)+Math.abs(y-46);if(d==3||d==0)set(x,y)} // diamonds
+  return g;
+}
+const S=7,C0=16,R0=20,RED=["#c0141e","#7d0a10"],BLK=["#1f1f1f","#050505"];
+function stitch(c,x,y,col){
+  for(const s of[-1,1]){c.save();c.translate(x+S/2+s*S*0.22,y+S/2);c.rotate(s*-0.55);
+    c.beginPath();c.ellipse(0,0,S*0.27,S*0.6,0,0,7);c.fillStyle=col[0];c.fill();c.lineWidth=0.8;c.strokeStyle=col[1];c.stroke();c.restore();}
+}
+function shape(c){c.beginPath();c.moveTo(205,40);c.quadraticCurveTo(280,105,355,40);c.lineTo(450,62);c.lineTo(545,440);c.lineTo(478,462);
+  c.lineTo(450,260);c.lineTo(450,565);c.lineTo(110,565);c.lineTo(110,260);c.lineTo(82,462);c.lineTo(15,440);c.lineTo(110,62);c.closePath();}
+function draw(id,name,side){
+  const cv=document.getElementById(id),c=cv.getContext("2d"),g=chart(name,side);
+  c.clearRect(0,0,cv.width,cv.height);c.save();shape(c);c.clip();c.fillStyle="#0a0a0a";c.fillRect(0,0,cv.width,cv.height);
+  for(let r=0;r*S<cv.height;r++)for(let k=0;k*S<cv.width;k++){
+    const gy=r-R0,gx=k-C0,on=gy>=0&&gy<H&&gx>=0&&gx<W&&g[gy][gx];stitch(c,k*S,r*S,on?RED:BLK);}
+  c.fillStyle="#0c0c0c";c.fillRect(110,540,340,30);c.save();c.translate(15,440);c.rotate(Math.atan2(22,-67));c.restore();
+  c.strokeStyle="#2a2a2a";c.lineWidth=2;for(let x=112;x<450;x+=6){c.beginPath();c.moveTo(x,541);c.lineTo(x,566);c.stroke()}
+  c.fillStyle=RED[0];c.fillRect(110,536,340,4);
+  c.restore();
+  c.beginPath();c.moveTo(205,40);c.quadraticCurveTo(280,105,355,40);c.lineWidth=16;c.strokeStyle="#0c0c0c";c.stroke();
+  c.lineWidth=3;c.strokeStyle=RED[0];c.beginPath();c.moveTo(198,50);c.quadraticCurveTo(280,118,362,50);c.stroke();
+  shape(c);c.lineWidth=2;c.strokeStyle="#000";c.stroke();
+}
+const hn=document.getElementById("hisName"),rn=document.getElementById("herName");
+function render(){draw("his",hn.value,"L");draw("hers",rn.value,"R")}
+hn.oninput=rn.oninput=render;render();
+</script></body></html>
